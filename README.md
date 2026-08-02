@@ -148,7 +148,7 @@ npm run dev
 
 ## Landing Page
 
-![Landing Page](screenshots/landing-page.png)
+![Landing Page](screenshots/landing.png)
 
 ---
 
