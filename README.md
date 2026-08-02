@@ -202,7 +202,7 @@ If you'd like to improve this project, feel free to fork the repository and subm
 **Abhijeet Behera**
 
 - GitHub: https://github.com/Abhijeet200705
-- LinkedIn: *(Add your LinkedIn Profile Link)*
+- LinkedIn: www.linkedin.com/in/abhijeet-behera-9469b0321
 
 ---
 
@@ -214,6 +214,4 @@ It motivates me to build more open-source projects.
 
 ---
 
-## 📄 License
 
-This project is licensed under the MIT License.
