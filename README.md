@@ -1,18 +1,18 @@
 # 🚀 AI Resume Analyzer
 
-> An AI-powered Resume Analyzer built with the MERN Stack that analyzes resumes, provides ATS-style insights, identifies skill gaps, and recommends improvements based on targeted job roles.
+> **An AI-powered Resume Analyzer built with the MERN Stack that analyzes resumes, provides ATS-style insights, identifies skill gaps, and recommends improvements based on targeted job roles.**
 
 ---
 
 ## 📌 Overview
 
-AI Resume Analyzer is a full-stack web application that helps students and job seekers evaluate and improve their resumes using AI.
+AI Resume Analyzer is a full-stack web application developed during my **MERN Stack Internship**. It helps students and job seekers evaluate and improve their resumes using Artificial Intelligence.
 
-The application allows users to upload their resume, compare it against a target job description, identify missing skills, receive personalized recommendations, and improve their chances of passing Applicant Tracking Systems (ATS).
+The application allows users to upload a resume, compare it with a target job description, analyze ATS compatibility, identify missing skills, receive personalized recommendations, and track previous resume analyses through a user-friendly dashboard.
 
 ---
 
-## ✨ Features
+## ✨ Key Features
 
 - 📄 Upload Resume (PDF)
 - 🤖 AI-powered Resume Analysis
@@ -21,14 +21,25 @@ The application allows users to upload their resume, compare it against a target
 - 🧠 Skill Gap Detection
 - 💼 Job Role Recommendations
 - 📈 Personalized Improvement Suggestions
-- 👤 User Authentication
-- 📚 Resume History Tracking
+- 👤 Secure User Authentication (JWT)
+- 📚 Resume Analysis History
 - ⚙️ Admin Dashboard
-- 🌙 Modern Responsive UI
+- 🌙 Modern & Responsive User Interface
 
 ---
 
-## 🛠️ Tech Stack
+## 🚀 Project Highlights
+
+- Built using the MERN Stack
+- AI Integration with Groq API
+- Secure Authentication using JWT
+- Cloudinary Integration for Resume Uploads
+- Responsive and Modern UI
+- Clean & Scalable Project Architecture
+
+---
+
+# 🛠️ Tech Stack
 
 ### Frontend
 
@@ -48,52 +59,57 @@ The application allows users to upload their resume, compare it against a target
 - MongoDB
 - Mongoose
 
-### AI & APIs
+### AI Integration
 
-- Groq AI API
+- Groq API
 
 ### Other Tools
 
-- Cloudinary
 - JWT Authentication
+- Cloudinary
 - Multer
-- Render
-- Vercel
+- Git & GitHub
 
 ---
 
-## 📂 Project Structure
+# 📂 Project Structure
 
-```
-resume-analyzer/
+```text
+resume-analyser/
 │
 ├── Backend/
 │   ├── src/
 │   ├── controllers/
 │   ├── models/
 │   ├── routes/
-│   └── services/
+│   ├── services/
+│   └── config/
 │
 ├── frontend/
 │   ├── src/
 │   ├── components/
+│   ├── context/
 │   ├── pages/
-│   └── context/
+│   └── assets/
 │
+├── screenshots/
+│
+├── package.json
+├── render.yaml
 └── README.md
 ```
 
 ---
 
-## 🚀 Installation
+# ⚙️ Installation & Setup
 
-### Clone the repository
+### Clone the Repository
 
 ```bash
 git clone https://github.com/Abhijeet200705/resume-analyser.git
 ```
 
-### Navigate to the project
+### Navigate to the Project
 
 ```bash
 cd resume-analyser
@@ -101,16 +117,16 @@ cd resume-analyser
 
 ---
 
-### Backend Setup
+## Backend Setup
 
 ```bash
 cd Backend
 npm install
 ```
 
-Create a `.env` file.
+Create a `.env` file and add the following:
 
-```
+```env
 PORT=5000
 
 MONGO_URI=YOUR_MONGODB_URI
@@ -123,10 +139,10 @@ CLOUDINARY_CLOUD_NAME=YOUR_CLOUD_NAME
 
 CLOUDINARY_API_KEY=YOUR_API_KEY
 
-CLOUDINARY_API_SECRET=YOUR_SECRET
+CLOUDINARY_API_SECRET=YOUR_API_SECRET
 ```
 
-Start Backend
+Start the backend server:
 
 ```bash
 npm run dev
@@ -134,7 +150,7 @@ npm run dev
 
 ---
 
-### Frontend Setup
+## Frontend Setup
 
 ```bash
 cd frontend
@@ -144,74 +160,70 @@ npm run dev
 
 ---
 
-## 📸 Screenshots
+# 📸 Project Screenshots
 
-## Landing Page
+## 🏠 Landing Page
 
 ![Landing Page](screenshots/landing.png)
 
 ---
 
-## LoginPage
+## 🔐 Login Page
 
-![loginpage](screenshots/login_page.png)
+![Login Page](screenshots/login_page.png)
 
 ---
 
-## Dashboard
+## 📊 Dashboard
 
 ![Dashboard](screenshots/dashboard.png)
 
 ---
 
-## Upload
+## 📤 Resume Upload
 
-![Upload](screenshots/upload.png)
-
----
-
-## AnalysisReport
-
-![AnalysisReport](screenshots/analysis_report.png)
+![Resume Upload](screenshots/upload.png)
 
 ---
 
+## 🤖 AI Resume Analysis Report
 
-
-## 🔮 Future Improvements
-
-- AI Interview Preparation
-- Resume Version Comparison
-- Resume Templates Generator
-- Job Matching using AI
-- Cover Letter Generator
-- One-click Resume Optimization
+![Analysis Report](screenshots/analysis_report.png)
 
 ---
 
-## 🤝 Contributing
+# 🔮 Future Enhancements
 
-Contributions are welcome.
-
-If you'd like to improve this project, feel free to fork the repository and submit a Pull Request.
-
----
-
-## 👨‍💻 Author
-
-**Abhijeet Behera**
-
-- GitHub: https://github.com/Abhijeet200705
-- LinkedIn: www.linkedin.com/in/abhijeet-behera-9469b0321
+- 🤖 AI Interview Preparation
+- 📝 AI Cover Letter Generator
+- 📄 Resume Version Comparison
+- 💼 AI-powered Job Matching
+- 🎨 Resume Templates Library
+- ⚡ One-click Resume Optimization
+- 📊 Recruiter Analytics Dashboard
+- 🌐 Live Deployment
 
 ---
 
-## ⭐ Support
+# 👨‍💻 Author
 
-If you found this project useful, consider giving it a ⭐ on GitHub.
+### Abhijeet Behera
 
-It motivates me to build more open-source projects.
+**Computer Science Engineering Student**  
+**MERN Stack Developer | Exploring AI & Full Stack Development**
+
+**GitHub:**  
+https://github.com/Abhijeet200705
+
+**LinkedIn:**  
+https://www.linkedin.com/in/abhijeet-behera-9469b0321
 
 ---
 
+# 🙏 Acknowledgement
 
+This project was developed during my **MERN Stack Internship** as a practical implementation of full-stack web development concepts. It combines the MERN Stack with AI-powered resume analysis to provide users with actionable insights for improving their resumes.
+
+---
+
+⭐ **If you like this project, don't forget to give it a Star!**
