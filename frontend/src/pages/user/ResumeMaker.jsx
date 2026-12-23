@@ -25,6 +25,7 @@ import { cn } from '../../utils/cn';
 import * as Templates from './components/ResumeTemplates';
 import { extractAndFillResume, optimizeForJD, extractJD } from '../../services/api';
 import { toast } from 'react-hot-toast';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_SIZE_LABEL } from '../../utils/uploadLimits';
 
 const dummyPreviewData = {
     fullName: "ALEX STERLING",
@@ -126,6 +127,12 @@ const ResumeMaker = () => {
         const file = e.target.files[0];
         if (!file) return;
 
+        if (file.size > MAX_UPLOAD_BYTES) {
+            toast.error(`File size exceeds the ${MAX_UPLOAD_SIZE_LABEL} upload limit.`);
+            e.target.value = '';
+            return;
+        }
+
         try {
             setIsExtractingJD(true);
             toast.loading('Analyzing JD File...', { id: 'jd-extract' });
@@ -145,6 +152,18 @@ const ResumeMaker = () => {
             setIsExtractingJD(false);
             e.target.value = ''; // Reset input
         }
+    };
+
+    const handleAutoFillFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file && file.size > MAX_UPLOAD_BYTES) {
+            toast.error(`File size exceeds the ${MAX_UPLOAD_SIZE_LABEL} upload limit.`);
+            e.target.value = '';
+            setUploadedFile(null);
+            return;
+        }
+
+        setUploadedFile(file || null);
     };
 
     // AI Automation: Strategic Synthesis (Source + Target)
@@ -530,7 +549,7 @@ const ResumeMaker = () => {
                                 <input
                                     type="file"
                                     ref={autoFillInputRef}
-                                    onChange={(e) => setUploadedFile(e.target.files[0])}
+                                    onChange={handleAutoFillFileChange}
                                     className="hidden"
                                     accept=".pdf,.docx"
                                 />
@@ -545,7 +564,7 @@ const ResumeMaker = () => {
                                         {uploadedFile ? uploadedFile.name : 'Drop Source Document'}
                                     </p>
                                     <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest">
-                                        {uploadedFile ? 'Click to replace file' : 'PDF or DOCX (Max 10MB)'}
+                                        {uploadedFile ? 'Click to replace file' : `PDF or DOCX (Max ${MAX_UPLOAD_SIZE_LABEL})`}
                                     </p>
                                 </div>
                             </div>

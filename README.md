@@ -160,6 +160,37 @@ npm run dev
 
 ---
 
+## Deploy to Vercel
+
+Deploy the frontend and backend as separate Vercel projects from this repository:
+
+1. Import the repository in Vercel and set the backend project's **Root Directory** to `Backend`.
+2. Add these backend environment variables in **Settings → Environment Variables**:
+   - `MONGO_URI`
+   - `JWT_SECRET`
+   - `GROQ_API_KEY`
+   - `CLOUDINARY_CLOUD_NAME`
+   - `CLOUDINARY_API_KEY`
+   - `CLOUDINARY_API_SECRET`
+   - `EMAIL_USER` and `EMAIL_PASS` for email verification
+   - `CLIENT_URL` set to the frontend's production origin (for example, `https://your-frontend.vercel.app`)
+3. Deploy the backend and verify `https://your-backend.vercel.app/api/health`.
+4. Import the same repository again as a frontend project with **Root Directory** set to `frontend`. Set `VITE_API_URL` to `https://your-backend.vercel.app/api`, then deploy.
+5. Add the final frontend production origin to the backend's `CLIENT_URL` if it changed, then redeploy the backend.
+
+Vercel Hobby Functions have a 4.5 MB request-body limit. Resume and job-description uploads are capped at 4 MB to leave room for multipart request overhead.
+
+### Rotate the Groq API key safely
+
+1. Create a new API key in the Groq Console. Do not put it in this repository or share it in chat.
+2. In the backend Vercel project, add the new value as `GROQ_API_KEY` for Production (and Preview if you use previews).
+3. Redeploy the backend, then verify resume analysis works.
+4. After confirming the new key works, revoke the old key in the Groq Console.
+
+Never commit `.env` files or put backend secrets in the frontend's `VITE_*` variables.
+
+---
+
 # 📸 Project Screenshots
 
 ## 🏠 Landing Page

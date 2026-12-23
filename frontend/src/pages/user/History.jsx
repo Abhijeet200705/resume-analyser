@@ -70,6 +70,12 @@ const ReportModal = ({ isOpen, onClose, resume }) => {
 
   const analysis = resume.analysis || {};
   const atsScore = analysis.atsScore ?? 0;
+  const analysisFailed = analysis.summary?.includes('⚠️ Platform Error') || analysis.summary?.includes('Analysis failed');
+  const reportSummary = !resume.analysis
+    ? 'No analysis is available for this resume yet. Try analyzing it again.'
+    : analysisFailed
+      ? 'The resume was uploaded, but analysis could not be completed due to a system issue. Please try again later.'
+      : analysis.summary || 'No analysis summary is available yet.';
 
   const getGrade = (score) => {
     if (score >= 90) return { label: "Strategic Excellence", color: "text-blue-700", bg: "bg-blue-50", border: "border-blue-100" };
@@ -157,9 +163,7 @@ const ReportModal = ({ isOpen, onClose, resume }) => {
                   <h4 className="text-[11px] font-black text-slate-900 tracking-tight uppercase">Strategic Assessment</h4>
                 </div>
                 <p className="text-base lg:text-lg font-bold text-slate-700 leading-relaxed italic">
-                  "{(!analysis.summary || analysis.summary.includes('⚠️ Platform Error') || analysis.summary.includes('Analysis failed'))
-                    ? "Please upload a professional resume to analyze properly."
-                    : analysis.summary}"
+                  "{reportSummary}"
                 </p>
               </div>
             </div>
@@ -345,7 +349,10 @@ const History = () => {
       await fetchHistory(true);
     } catch (error) {
       console.error('Analysis Error:', error);
-      alert('Analysis failed.');
+      const message = error.response?.status >= 500
+        ? 'Analysis could not be completed due to a server issue. Please try again later.'
+        : error.response?.data?.error || 'Resume analysis failed. Please try again later.';
+      toast.error(message);
     }
   };
 

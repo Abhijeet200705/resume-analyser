@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { UserCircle, Briefcase, GraduationCap, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { useAuth } from '../../context/AuthContext';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'https://resume-analyzer-ila2.onrender.com/api';
+import { DEFAULT_TARGET_ROLES, getTracks } from '../../services/api';
 
 const Onboarding = () => {
     const { user, completeOnboarding } = useAuth();
@@ -15,22 +14,29 @@ const Onboarding = () => {
     const [loading, setLoading] = useState(false);
     const [step, setStep] = useState(1);
     const [dynamicRoles, setDynamicRoles] = useState([]);
+    const [roleFallbackMessage, setRoleFallbackMessage] = useState('');
 
     React.useEffect(() => {
         const fetchTracks = async () => {
             try {
-                const token = localStorage.getItem('auth_token');
-                const response = await fetch(`${API_BASE}/config/tracks`, {
-                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
-                });
-                const data = await response.json();
-                if (data.success) {
-                    setDynamicRoles(data.tracks.map(t => t.name));
+                const data = await getTracks();
+                const roles = Array.isArray(data?.tracks)
+                    ? data.tracks
+                        .map(track => track?.name)
+                        .filter(name => typeof name === 'string' && name.trim())
+                    : [];
+                if (data?.success && roles.length > 0) {
+                    setDynamicRoles(roles);
+                    setRoleFallbackMessage('');
+                } else {
+                    console.warn('No active target roles were returned; using standard roles.');
+                    setDynamicRoles(DEFAULT_TARGET_ROLES);
+                    setRoleFallbackMessage('No custom roles are available right now. Standard roles are shown instead.');
                 }
             } catch (error) {
                 console.error("Failed to fetch tracks:", error);
-                // Fallback to static roles if API fails
-                setDynamicRoles(["Frontend Developer", "Backend Developer", "Java Developer", "React Native Developer"]);
+                setDynamicRoles(DEFAULT_TARGET_ROLES);
+                setRoleFallbackMessage('Could not load custom roles. Standard roles are shown instead.');
             }
         };
         fetchTracks();
@@ -150,6 +156,9 @@ const Onboarding = () => {
                             <p className="text-sm text-slate-500">
                                 We'll use this to benchmark your resume against the specific skills expected for this role.
                             </p>
+                            {roleFallbackMessage && (
+                                <p role="status" className="text-xs text-amber-600">{roleFallbackMessage}</p>
+                            )}
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {dynamicRoles.map((role) => (

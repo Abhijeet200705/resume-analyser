@@ -121,60 +121,8 @@ const uploadResume = async (req, res) => {
     const resumeObj = resume.toObject();
     resumeObj.id = resumeObj._id.toString();
 
-    // Step 4: AI Analysis
-    let analysisData;
-    try {
-      if (extractedText) {
-        // Fetch user data for personalized analysis
-        const user = await User.findById(userId).lean();
-
-        analysisData = await analyzeResumeText(extractedText, null, {
-          userType: user?.userType,
-          targetRole: user?.targetRole,
-          yearsOfExperience: user?.yearsOfExperience
-        });
-
-        // Step 4.5: Generate Career Roadmap
-        console.log("[Upload] Generating Career Roadmap...");
-        try {
-          const roadmap = await generateCareerRoadmap(analysisData);
-          analysisData.roadmap = roadmap;
-        } catch (roadmapErr) {
-          console.error("[Upload] Roadmap generation failed:", roadmapErr.message);
-          analysisData.roadmap = null;
-        }
-      } else {
-        throw new Error("No text extracted from resume");
-      }
-    } catch (analysisError) {
-      console.error("[Upload] Analysis Validation Failed:", analysisError.message);
-
-      // If it's a validation failure from our service, block the upload entirely
-      if (analysisError.message?.includes("does not appear to be a professional resume") ||
-        analysisError.message?.includes("valid resume payload") ||
-        analysisError.message?.includes("Validation Error:")) {
-        throw analysisError;
-      }
-
-      // For other technical errors, keep a fallback (though blocking is safer)
-      analysisData = {
-        atsScore: 0,
-        keywordsMissing: [],
-        jobsMatched: 0,
-        suggestions: [`⚠️ Platform Error: ${analysisError.message}`],
-        trends: [],
-        summary: "Analysis failed due to a technical error.",
-        skillsExtracted: [],
-        experienceLevel: "N/A",
-        topStrengths: [],
-        weaknesses: [],
-      };
-    }
-
-    await saveAnalysis(resumeObj.id, analysisData);
-
     console.log("[Upload SUCCESS] Resume saved:", resumeObj.id);
-    res.json({ success: true, resume: { ...resumeObj, extractedText }, analysis: analysisData });
+    res.status(201).json({ success: true, resume: { ...resumeObj, extractedText } });
   } catch (err) {
     console.error("[Upload ERROR]", err.message);
 

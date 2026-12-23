@@ -2,6 +2,19 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://resume-analyzer-ila2.onrender.com/api';
 
+export const DEFAULT_TARGET_ROLES = [
+  'Frontend Developer',
+  'Backend Developer',
+  'Full Stack Developer',
+  'Data Scientist',
+  'DevOps Engineer',
+  'UI/UX Designer',
+  'Mobile App Developer',
+  'Cybersecurity Analyst',
+  'Cloud Architect',
+  'AI/ML Engineer'
+];
+
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,

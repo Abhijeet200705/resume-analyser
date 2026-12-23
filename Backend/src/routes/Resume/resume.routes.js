@@ -1,5 +1,4 @@
 const express = require("express");
-const multer = require("multer");
 
 const {
   uploadResume,
@@ -18,20 +17,18 @@ const {
   optimizeForJD,
 } = require("../../controllers/Resume/resumeMaker.controller");
 const { authMiddleware } = require("../../middleware/auth-middleware");
+const { uploadSingle } = require("../../middleware/upload");
 
 const router = express.Router();
 
-// Use memoryStorage so req.file.buffer is available for text extraction
-const upload = multer({ storage: multer.memoryStorage() });
-
 // Routes
-router.post("/upload", authMiddleware, upload.single("file"), uploadResume);
+router.post("/upload", authMiddleware, uploadSingle(), uploadResume);
 router.post("/analyze", authMiddleware, analyzeResume);
 router.post("/reanalyze", authMiddleware, reanalyzeResume);
 router.post("/match", authMiddleware, matchResume);
 router.get("/feedback", authMiddleware, getResumeFeedback);
 router.get("/my-resumes", authMiddleware, getMyResumes);
-router.post("/resume-maker/extract-fill", authMiddleware, upload.single("file"), extractAndFill);
+router.post("/resume-maker/extract-fill", authMiddleware, uploadSingle(), extractAndFill);
 router.post("/resume-maker/auto-fill", authMiddleware, autoFillFromResume);
 router.post("/resume-maker/optimize", authMiddleware, optimizeForJD);
 router.get("/:id", authMiddleware, getResumeById);

@@ -28,8 +28,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import dashboardBanner from '../../assets/dashboard-banner-seamless.png';
 import { useAuth } from '../../context/AuthContext';
 import { useAnalysis } from '../../context/AnalysisContext';
-import { getDashboardStats, getMyResumes, getConfig, getTracks } from '../../services/api';
+import { getDashboardStats, getMyResumes, getConfig, getTracks, DEFAULT_TARGET_ROLES } from '../../services/api';
 import PremiumSelect from '../../components/ui/PremiumSelect';
+import { toast } from 'react-hot-toast';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_SIZE_LABEL } from '../../utils/uploadLimits';
 
 
 const cn = (...classes) => classes.filter(Boolean).join(' ');
@@ -50,6 +52,8 @@ const clampNumber = (value, min, max) => {
   if (!Number.isFinite(num)) return min;
   return Math.min(max, Math.max(min, num));
 };
+
+const defaultTracks = DEFAULT_TARGET_ROLES.map(name => ({ name }));
 
 const toneStyles = {
   blue: {
@@ -91,6 +95,7 @@ const Dashboard = () => {
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [pendingFile, setPendingFile] = useState(null);
   const [availableTracks, setAvailableTracks] = useState([]);
+  const [trackFallbackMessage, setTrackFallbackMessage] = useState('');
   const [selections, setSelections] = useState({
     userType: 'FRESHER',
     targetRole: '',
@@ -105,11 +110,21 @@ const Dashboard = () => {
     const fetchTracks = async () => {
       try {
         const res = await getTracks();
-        if (res.success) {
-          setAvailableTracks(res.tracks);
+        const tracks = Array.isArray(res?.tracks)
+          ? res.tracks.filter(track => typeof track?.name === 'string' && track.name.trim())
+          : [];
+        if (res?.success && tracks.length > 0) {
+          setAvailableTracks(tracks);
+          setTrackFallbackMessage('');
+        } else {
+          console.warn('No active target roles were returned; using standard roles.');
+          setAvailableTracks(defaultTracks);
+          setTrackFallbackMessage('No custom roles are available right now. Standard roles are shown instead.');
         }
       } catch (err) {
         console.error("Failed to fetch tracks:", err);
+        setAvailableTracks(defaultTracks);
+        setTrackFallbackMessage('Could not load custom roles. Standard roles are shown instead.');
       }
     };
     fetchTracks();
@@ -127,6 +142,12 @@ const Dashboard = () => {
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (file.size > MAX_UPLOAD_BYTES) {
+        toast.error(`File size exceeds the ${MAX_UPLOAD_SIZE_LABEL} upload limit.`);
+        e.target.value = '';
+        return;
+      }
+
       setPendingFile(file);
       setShowConfigModal(true);
       e.target.value = '';
@@ -481,6 +502,9 @@ const Dashboard = () => {
                       placeholder="Select Target Role"
                       className="w-full"
                     />
+                    {trackFallbackMessage && (
+                      <p role="status" className="text-xs text-amber-600">{trackFallbackMessage}</p>
+                    )}
                   </div>
 
                   {/* Experience Field (Conditional) */}

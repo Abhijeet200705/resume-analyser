@@ -7,11 +7,9 @@ const AIPrompt = require("../models/AIPrompt");
 
 
 
-const FREE_MODELS = [
-  "llama-3.1-8b-instant",
-  "llama-3.3-70b-versatile",
-  "mixtral-8x7b-32768",
-  "gemma2-9b-it"
+const FALLBACK_MODELS = [
+  "openai/gpt-oss-20b",
+  "openai/gpt-oss-120b"
 ];
 
 const ROLE_SKILLS = {
@@ -27,10 +25,10 @@ const ROLE_SKILLS = {
  */
 async function callGroqWithFailover(payload, options = {}) {
   const preferredModel = process.env.GROQ_MODEL;
-  // Create a priority list: [User Preferred Model, ...Standard Free Pool]
+  // Create a priority list: [User Preferred Model, ...Supported Fallback Models]
   const modelPool = Array.from(new Set([
     ...(preferredModel ? [preferredModel] : []),
-    ...FREE_MODELS
+    ...FALLBACK_MODELS
   ]));
 
   let lastError = null;
@@ -49,10 +47,19 @@ async function callGroqWithFailover(payload, options = {}) {
     } catch (error) {
       lastError = error;
       const isRateLimit = error.status === 429 || error.message?.includes("rate_limit_exceeded") || error.message?.includes("Rate limit reached");
+      const errorDetails = [
+        error.message,
+        error.code,
+        error.error?.code,
+        error.error?.message,
+      ].filter(Boolean).join(" ").toLowerCase();
+      const isModelUnavailable = [400, 403, 404].includes(error.status) &&
+        /model|decommission|not found|not available|not supported/.test(errorDetails);
 
-      if (isRateLimit && i < modelPool.length - 1) {
-        console.warn(`[AI Engine] Rate limit hit for ${currentModel}. Switching to ${modelPool[i + 1]}...`);
-        continue; // Try next model
+      if ((isRateLimit || isModelUnavailable) && i < modelPool.length - 1) {
+        const reason = isRateLimit ? "rate limit" : "model unavailable";
+        console.warn(`[AI Engine] ${reason} for ${currentModel}. Switching to ${modelPool[i + 1]}...`);
+        continue;
       }
 
       // If it's not a rate limit, or we've exhausted all models, throw

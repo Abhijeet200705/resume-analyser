@@ -1,20 +1,20 @@
+
+const dns = require("node:dns");
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 const express = require("express");
 const dotenv = require("dotenv");
 const cookieParser = require("cookie-parser");
 
-dotenv.config();
+dotenv.config({ path: require("node:path").resolve(__dirname, "../.env") });
 
-// Bulletproof environment check
-process.env.JWT_SECRET = "jobMatcherDevSecret2026";
-console.log(`[Auth Fix] JWT_SECRET force-set to internal dev string.`);
+
 const connectDB = require("./config/db");
-connectDB();
 
 const app = express();
 
 // Middleware
 app.use(express.json());
-app.use(express.urlencoded({ limit: "50mb", extended: true }));
+app.use(express.urlencoded({ limit: "4mb", extended: true }));
 app.use(cookieParser());
 app.use("/uploads", express.static("uploads"));
 
@@ -79,6 +79,26 @@ app.use(
   })
 );
 
+// Root and API entry points for verification
+app.get("/", (req, res) => {
+  res.status(200).json({ msg: "Resume AI API is online", status: "Healthy" });
+});
+
+app.get("/api", (req, res) => {
+  res.status(200).json({ msg: "API entry point reachable", health: "/api/health" });
+});
+
+// Keep health checks available even while MongoDB is reconnecting.
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ msg: "Server is running" });
+});
+
+app.use((req, res, next) => {
+  connectDB().then(() => next()).catch((error) => {
+    console.error("[Database] Connection failed:", error.message);
+    res.status(503).json({ error: "Database is temporarily unavailable." });
+  });
+});
 
 // Routes
 const authRoutes = require("./routes/Auth/auth");
@@ -105,20 +125,6 @@ app.use("/api/reports", reportsRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/config", configRoutes);
 
-// Root and API entry points for verification
-app.get("/", (req, res) => {
-  res.status(200).json({ msg: "Resume AI API is online", status: "Healthy" });
-});
-
-app.get("/api", (req, res) => {
-  res.status(200).json({ msg: "API entry point reachable", health: "/api/health" });
-});
-
-// Health check endpoint
-app.get("/api/health", (req, res) => {
-  res.status(200).json({ msg: "Server is running" });
-});
-
 const { initSocket } = require("./utils/socket");
 const http = require("http");
 
@@ -129,3 +135,5 @@ const server = http.createServer(app);
 initSocket(server);
 
 server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+module.exports = app;

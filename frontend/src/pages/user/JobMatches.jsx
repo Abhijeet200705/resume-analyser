@@ -29,6 +29,7 @@ import {
 import toast from 'react-hot-toast';
 import { cn } from '../../utils/cn';
 import { getAllJobs, getJobById, getResumes, reanalyzeResume, uploadResume, applyToJob } from '../../services/api';
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_SIZE_LABEL } from '../../utils/uploadLimits';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -271,8 +272,9 @@ const JobMatches = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        setApplyError('File size exceeds 5MB limit.');
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setApplyError(`File size exceeds the ${MAX_UPLOAD_SIZE_LABEL} upload limit.`);
+        e.target.value = '';
         return;
       }
       setUploadFile(file);

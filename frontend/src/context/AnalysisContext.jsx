@@ -142,6 +142,8 @@ export const AnalysisProvider = ({ children }) => {
     const startAnalysis = useCallback(async (fileToUpload, selections = {}) => {
         if (!fileToUpload) return;
 
+        let parsingInterval;
+        let uploadCompleted = false;
         setIsAnalyzing(true);
         setFile(fileToUpload);
         setStatus('uploading');
@@ -160,11 +162,12 @@ export const AnalysisProvider = ({ children }) => {
 
             const resumeId = uploadResp?.resume?.id || uploadResp?.resume?._id;
             if (!resumeId) throw new Error('Upload failed');
+            uploadCompleted = true;
 
             // 2. Parsing Phase
             setStatus('parsing');
             let p = 40;
-            const parsingInterval = setInterval(() => {
+            parsingInterval = setInterval(() => {
                 p += Math.random() * 5;
                 if (p >= 80) clearInterval(parsingInterval);
                 setProgress(Math.min(p, 80));
@@ -190,16 +193,28 @@ export const AnalysisProvider = ({ children }) => {
             navigate('/history', { state: { openReportId: resumeId }, replace: true });
 
         } catch (err) {
+            clearInterval(parsingInterval);
             console.error('Global Analysis Error:', err);
 
-            // Mask technical errors with professional guidance
-            const isValidationError = err.message?.includes('Validation Error:');
+            const responseError = typeof err.response?.data?.error === 'string'
+                ? err.response.data.error
+                : null;
+            const message = responseError || err.message || 'Resume analysis failed.';
+            const isValidationError = message.includes('Validation Error:');
             const friendlyMsg = isValidationError
-                ? err.message.replace('Validation Error:', '').trim()
-                : 'Please upload a professional resume to analyze properly.';
+                ? message.replace('Validation Error:', '').trim()
+                : responseError && err.response?.status < 500
+                    ? responseError
+                    : err.response?.status >= 500
+                        ? uploadCompleted
+                            ? 'Your resume was uploaded, but analysis could not be completed. Please try again later.'
+                            : 'Your resume could not be uploaded due to a server issue. Please try again later.'
+                        : message;
 
             setError(friendlyMsg);
             setIsAnalyzing(false);
+            setStatus('idle');
+            setFile(null);
             toast.error(friendlyMsg);
         }
     }, [navigate]);
