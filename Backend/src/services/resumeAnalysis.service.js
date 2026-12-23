@@ -89,6 +89,14 @@ async function extractTextFromPdf(input) {
       throw new Error("Empty buffer received for PDF extraction");
     }
 
+    // PDF.js needs these DOM classes in Node runtimes without browser globals.
+    const canvas = require("@napi-rs/canvas");
+    globalThis.DOMMatrix = globalThis.DOMMatrix || canvas.DOMMatrix;
+    globalThis.DOMPoint = globalThis.DOMPoint || canvas.DOMPoint;
+    globalThis.DOMRect = globalThis.DOMRect || canvas.DOMRect;
+    globalThis.Path2D = globalThis.Path2D || canvas.Path2D;
+    globalThis.ImageData = globalThis.ImageData || canvas.ImageData;
+
     const pdf = require("pdf-parse");
     let extractedData = null;
 
